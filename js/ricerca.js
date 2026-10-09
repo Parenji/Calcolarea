@@ -58,8 +58,15 @@ Campagna.ricerca = (function () {
 
   // --------------------------------------------------------------- interfaccia
 
+  /** Vero finché la ricerca in corso è partita dai parametri dell'URL. */
+  var ricercaDaURL = false;
+
   function stato(testo, tipo) {
     if (!els.stato) return;
+    // Da link esterno non si apre nulla: il risultato è la mappa centrata.
+    // Se però la ricerca fallisce, il messaggio sta nel modulo, che su
+    // schermo piccolo è nel menu rapido: lo si mostra solo in quel caso.
+    if (ricercaDaURL && tipo === 'warn') mostraMenuRicerca();
     els.stato.textContent = testo || '';
     els.stato.className = 'hint small' + (tipo ? ' ' + tipo : '');
   }
@@ -727,12 +734,10 @@ Campagna.ricerca = (function () {
     };
   }
 
-  /** Apre il pannello laterale (rilevante solo su schermo piccolo, dove parte chiuso). */
-  function apriPannelloRicerca() {
-    var pannello = document.getElementById('sidebar');
-    if (pannello) pannello.classList.add('aperta');
-    var maniglia = document.getElementById('maniglia-pannello');
-    if (maniglia) maniglia.setAttribute('aria-expanded', 'true');
+  /** Su schermo piccolo il modulo di ricerca sta nel menu rapido sulla mappa. */
+  function mostraMenuRicerca() {
+    var menu = document.getElementById('rapido-cerca-pannello');
+    if (menu && els.stato && menu.contains(els.stato)) menu.hidden = false;
   }
 
   // --------------------------------------------------------------------- avvio
@@ -813,7 +818,7 @@ Campagna.ricerca = (function () {
           if (els.comune) els.comune.value = daURL.comune;
           if (els.foglio) els.foglio.value = daURL.foglio;
           if (els.particella) els.particella.value = daURL.particella;
-          apriPannelloRicerca();
+          ricercaDaURL = true;
           cerca();
         }
       })
