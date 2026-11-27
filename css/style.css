@@ -1208,3 +1208,10 @@ button.ghost {
 }
 
 button.ghost:hover:not(:disabled) { background: var(--line-soft); color: var(--ink); }
+
+/* iPhone, app dalla schermata Home: iOS 26 sfoca la striscia sotto l'ora (non si può spegnere) e la sfocatura scende circa 40 punti oltre la barra; qui il contenuto parte sotto */
+@media (display-mode: standalone) and (max-width: 860px), (display-mode: standalone) and (pointer: coarse) and (max-width: 1100px) {
+  #comandi-rapidi { top: calc(env(safe-area-inset-top) + 40px); }
+  .ol-base-switch { top: calc(env(safe-area-inset-top) + 40px); }
+  .menu-rapido { top: calc(env(safe-area-inset-top) + 88px); max-height: calc(72vh - 40px); }
+}
