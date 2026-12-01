@@ -294,14 +294,43 @@ Campagna.draw = (function () {
 
   /**
    * Attiva uno strumento di disegno, la modifica, oppure disattiva tutto.
-   * @param {string|null} tool 'Polygon' | 'Box' | 'Circle' | 'Modify' | null
+   * @param {string|null} tool 'Polygon' | 'Box' | 'Circle' | 'Line' | 'Modify' | null
    */
   /** Quando è stato chiuso l'ultimo disegno (per ignorare quel clic). */
   var ultimaFineDisegno = 0;
 
+  function startDistanza() {
+    removeDrawInteraction();
+    setModify(false);
+
+    Campagna.distanza.avvia(function (testo) {
+      // il clic che chiude la misura arriva anche alla mappa: si segna il
+      // momento, così la scheda del punto non si apre proprio ora
+      ultimaFineDisegno = Date.now();
+      activeTool = null;
+      if (hooks.onToolChange) hooks.onToolChange(null);
+      if (hooks.onDistanza) hooks.onDistanza(testo);
+    });
+
+    // anche qui la calamita sui confini catastali, in fondo alla pila
+    aggancioCatasto(true);
+    activeTool = 'Line';
+    if (hooks.onToolChange) hooks.onToolChange('Line');
+  }
+
   function setTool(tool) {
     // la calamita serve solo mentre si mettono o si spostano vertici
-    aggancioCatasto(tool === 'Modify' || tool === 'Polygon' || tool === 'Box' || tool === 'Circle');
+    aggancioCatasto(
+      tool === 'Modify' || tool === 'Polygon' || tool === 'Box' || tool === 'Circle' || tool === 'Line'
+    );
+
+    if (tool === 'Line') {
+      startDistanza();
+      return;
+    }
+
+    // qualunque altro strumento (o nessuno) interrompe una misura in corso
+    if (Campagna.distanza) Campagna.distanza.ferma();
 
     if (tool === 'Modify') {
       removeDrawInteraction();
@@ -364,7 +393,7 @@ Campagna.draw = (function () {
    * Inizializza il modulo.
    * @param {ol.Map} olMap
    * @param {ol.source.Vector} vectorSource
-   * @param {Object} callbacks { onChange(feature, misure), onToolChange(tool) }
+   * @param {Object} callbacks { onChange(feature, misure), onToolChange(tool), onDistanza(testo) }
    */
   /**
    * Indice del vertice più vicino al punto cliccato, se è abbastanza vicino

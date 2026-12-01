@@ -56,6 +56,7 @@ Campagna.main = (function () {
     Polygon: 'Clicca i vertici uno per uno; i vertici si agganciano da soli alle linee catastali. Doppio clic o Invio per chiudere.',
     Box: 'Tieni premuto e trascina per disegnare il rettangolo.',
     Circle: 'Clicca il centro, poi clicca (o trascina) per definire il raggio.',
+    Line: 'Clicca i punti A, B, C… e leggi la lunghezza di ogni tratto e il totale. Doppio clic o Invio per finire, Backspace per annullare l\u2019ultimo punto.',
     Modify: 'Trascina un vertice per spostarlo, toccalo senza trascinare per eliminarlo. I numeri si aggiornano da soli.',
     null: 'Scegli uno strumento e clicca sulla mappa. Doppio clic per chiudere il poligono.'
   };
@@ -725,6 +726,10 @@ Campagna.main = (function () {
 
     els.del.addEventListener('click', function () {
       var removed = Campagna.draw.deleteActive();
+      if (!removed && Campagna.distanza.cancella()) {
+        toast('Misura di distanza rimossa.');
+        return;
+      }
       if (!removed) {
         toast('Nessun appezzamento selezionato.', 'error');
         return;
@@ -738,10 +743,16 @@ Campagna.main = (function () {
     els.download.addEventListener('click', downloadImage);
 
     document.addEventListener('keydown', function (event) {
+      var campo = /^(INPUT|TEXTAREA|SELECT)$/.test((event.target && event.target.tagName) || '');
       if (event.key === 'Escape') {
         Campagna.draw.setTool(null);
       } else if (event.key === 'Enter' && Campagna.draw.getTool() === 'Modify') {
         Campagna.draw.setTool(null);
+      } else if (event.key === 'Enter' && Campagna.draw.getTool() === 'Line' && !campo) {
+        Campagna.distanza.chiudi();
+      } else if (event.key === 'Backspace' && Campagna.draw.getTool() === 'Line' && !campo) {
+        event.preventDefault();
+        Campagna.distanza.annullaUltimo();
       }
     });
   }
@@ -1049,8 +1060,12 @@ Campagna.main = (function () {
           renderSavedList();
         }
       },
-      onToolChange: renderTool
+      onToolChange: renderTool,
+      onDistanza: function (testo) {
+        toast('Distanza: ' + testo + ' (Elimina per toglierla)');
+      }
     });
+    Campagna.distanza.init(Campagna.map.getMap());
 
     // 3. Interfaccia
     wireTools();

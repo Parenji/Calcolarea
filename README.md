@@ -12,6 +12,10 @@ un'**immagine PNG** con l'appezzamento evidenziato e i dati.
   guardando la mappa e non cercandoli nel pannello.
 - **Disegno rapido** di poligoni (click sui vertici), rettangoli (trascina) e cerchi
   (centro + raggio), più **modifica dei vertici** e **snap** sui contorni esistenti.
+- **Misura di distanze**: il tasto **Distanza** traccia un segmento A-B o una spezzata
+  A-B-C… (anche agganciata ai confini catastali) e scrive sulla mappa la lunghezza di ogni
+  tratto e il totale, geodetici. Doppio clic o Invio per finire, Backspace annulla l'ultimo
+  punto, **Elimina** toglie la misura. La linea non si salva e non entra nel PNG.
 - **Superficie e perimetro calcolati in tempo reale** (geodetici, ellissoide WGS84)
   mentre si disegna o si spostano i vertici. Formattazione automatica m² → ha → km²,
   con anche il valore in acri.
